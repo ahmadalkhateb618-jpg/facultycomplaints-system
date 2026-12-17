@@ -8,7 +8,6 @@ The Faculty Student Complaints & Suggestions System is a web-based application t
 - MySQL
 - HTML
 - CSS
-- Bootstrap
 - XAMPP
 
 ## User Roles
