@@ -14,33 +14,6 @@ if (empty($_SESSION["csrf_token"])) {
 
 $message = "";
 
-// Archive submission
-if ($_SERVER["REQUEST_METHOD"] === "POST" && isset($_POST["archive"])) {
-
-    if (!hash_equals($_SESSION["csrf_token"], $_POST["csrf_token"] ?? "")) {
-        die("Invalid request.");
-    }
-
-    $submissionId = (int)($_POST["submission_id"] ?? 0);
-
-    $stmt = $conn->prepare(
-        "UPDATE submissions
-         SET status = 'Archived', updated_at = NOW()
-         WHERE submission_id = :id
-         AND status = 'Replied'"
-    );
-
-    $stmt->execute([":id" => $submissionId]);
-
-    if ($stmt->rowCount() > 0) {
-        $message = "Submission archived successfully!";
-    } else {
-        $message = "Only replied submissions can be archived.";
-    }
-
-    $_SESSION["csrf_token"] = bin2hex(random_bytes(32));
-}
-
 // Get all submissions
 $type = $_GET["type"] ?? "Complaint";
 
@@ -159,7 +132,6 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <th>Type</th>
                 <th>Category</th>
                 <th>Status</th>
-                <th>Action</th>
             </tr>
 
             <?php foreach ($submissions as $item): ?>
@@ -187,45 +159,14 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <?php echo htmlspecialchars($item["status"]); ?>
                     </td>
 
-                    <td>
 
-                        <?php if ($item["status"] === "Replied"): ?>
-
-                            <form method="POST"
-                                  onsubmit="return confirm('Archive this submission?');">
-
-                                <input type="hidden"
-                                       name="csrf_token"
-                                       value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
-
-                                <input type="hidden"
-                                       name="submission_id"
-                                       value="<?php echo $item["submission_id"]; ?>">
-
-                                <button type="submit" name="archive">
-                                    Archive
-                                </button>
-
-                            </form>
-
-                        <?php elseif ($item["status"] === "Archived"): ?>
-
-                            Archived
-
-                        <?php else: ?>
-
-                            Waiting for reply
-
-                        <?php endif; ?>
-
-                    </td>
                 </tr>
 
             <?php endforeach; ?>
 
             <?php if (count($submissions) === 0): ?>
                 <tr>
-                    <td colspan="7">No submissions found.</td>
+                    <td colspan="6">No submissions found.</td>
                 </tr>
             <?php endif; ?>
 
