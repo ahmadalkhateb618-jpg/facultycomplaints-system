@@ -39,7 +39,7 @@ Database file: `faculty_complaints.sql`
 7. Configure the database connection in `database.php`.
 8. Open the project at:
 
-   `http://localhost/faculty-complaints-system/`
+   `http://localhost/facultycomplaints-system/`
 
 ## Project Team
 Team Trackers
