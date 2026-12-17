@@ -95,6 +95,25 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
     }
 
+    // Archive submission (Staff only)
+    elseif (isset($_POST["archive"])) {
+
+        $stmt = $conn->prepare(
+            "UPDATE submissions
+             SET status = 'Archived', updated_at = NOW()
+             WHERE submission_id = :id
+             AND status = 'Replied'"
+        );
+
+        $stmt->execute([":id" => $submissionId]);
+
+        if ($stmt->rowCount() > 0) {
+            $message = "Submission archived successfully!";
+        } else {
+            $message = "Only replied submissions can be archived.";
+        }
+    }
+
     // Update status
     elseif (isset($_POST["update_status"])) {
 
@@ -293,6 +312,31 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         </button>
 
                     </form>
+
+                <?php endif; ?>
+
+                <?php if ($item["status"] === "Replied"): ?>
+
+                    <form method="POST"
+                          onsubmit="return confirm('Archive this submission?');">
+
+                        <input type="hidden"
+                               name="csrf_token"
+                               value="<?php echo htmlspecialchars($_SESSION["csrf_token"]); ?>">
+
+                        <input type="hidden"
+                               name="submission_id"
+                               value="<?php echo $item["submission_id"]; ?>">
+
+                        <button type="submit" name="archive">
+                            Archive Submission
+                        </button>
+
+                    </form>
+
+                <?php elseif ($item["status"] === "Archived"): ?>
+
+                    <p><strong>This submission is archived.</strong></p>
 
                 <?php endif; ?>
 
