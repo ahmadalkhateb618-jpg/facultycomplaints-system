@@ -342,9 +342,11 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <hr>
 
-                <h4>Send Response to Student</h4>
+                <?php if ($item["status"] !== "Archived"): ?>
 
-                <form method="POST">
+                    <h4>Send Response to Student</h4>
+
+                    <form method="POST">
 
                     <input type="hidden"
                            name="csrf_token"
@@ -365,7 +367,9 @@ $submissions = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         Send Response
                     </button>
 
-                </form>
+                    </form>
+
+                <?php endif; ?>
 
                 <hr>
 
